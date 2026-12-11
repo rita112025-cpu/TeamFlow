@@ -154,8 +154,10 @@ alter publication supabase_realtime add table
   public.notifications,
   public.workspace_members;
 
--- replica identity full：UPDATE / DELETE 事件帶完整舊資料，
--- 前端才能知道「從哪一欄移到哪一欄」並精準更新 TanStack Query 快取
+-- replica identity full：讓 UPDATE 事件的 old record 帶較完整的欄位。
+-- 注意（官方文件）：資料表啟用 RLS 時，DELETE 事件的 old record 只會有主鍵，
+-- 且 DELETE 事件不套用 RLS 過濾。因此前端處理 DELETE 一律「只用 id 從快取移除」，
+-- 不依賴舊資料內容（詳見 docs/DATABASE.md §5）。
 alter table public.tasks             replica identity full;
 alter table public.task_statuses     replica identity full;
 alter table public.task_labels       replica identity full;

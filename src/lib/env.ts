@@ -70,6 +70,16 @@ export function getServiceRoleKey(): string {
   return parsed.data.SUPABASE_SERVICE_ROLE_KEY;
 }
 
+/**
+ * 讀取排程 API 的密鑰。Vercel Cron 會以 `Authorization: Bearer <CRON_SECRET>` 呼叫，
+ * 沒設定時回傳 null（排程 API 一律拒絕）。
+ */
+export function getCronSecret(): string | null {
+  assertServer();
+  const value = process.env.CRON_SECRET;
+  return value && value.length >= 16 ? value : null;
+}
+
 /** 讀取 Stripe 相關設定（計費模組使用） */
 export function getStripeEnv(): StripeEnv {
   assertServer();

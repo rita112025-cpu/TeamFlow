@@ -3,11 +3,13 @@
 // -----------------------------------------------------------------------------
 // POST：使用者選單的「登出」按鈕（表單送出，無 JS 也能用）
 //   - 表單可帶 next，登出後到登入頁並在登入後回到該頁（邀請頁「切換帳號」用）
-// GET：只給伺服器內部導向使用（帳號被停用時 requireUser 會導來這裡），
-//   畫面上不會有指向它的 <Link>，避免被預先載入（prefetch）而誤登出。
+// GET：只給伺服器內部導向使用（帳號被停用時 requireUser 會導來這裡）。
+//   為了避免其他網站用 <img src="/auth/signout"> 讓使用者被登出（CSRF），
+//   GET 只有在「目前登入的帳號確實已被停用」時才會登出，其他情況直接導回首頁。
 // =============================================================================
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isUserDisabled } from "@/lib/auth";
 import { loginUrl, resolveNextPath } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,7 +31,14 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const { origin, searchParams } = request.nextUrl;
-  const target = searchParams.get("reason") === "account_disabled" ? "/login?error=account_disabled" : "/login";
-  return signOutAndRedirect(target, origin);
+  const { origin } = request.nextUrl;
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user && (await isUserDisabled(supabase, user.id))) {
+    return signOutAndRedirect("/login?error=account_disabled", origin);
+  }
+  return NextResponse.redirect(new URL(user ? "/onboarding" : "/login", origin), { status: 303 });
 }

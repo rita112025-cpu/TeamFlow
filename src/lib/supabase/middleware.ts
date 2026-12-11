@@ -13,6 +13,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getPublicEnv } from "@/lib/env";
+import { resolveNextPath } from "@/lib/redirect";
 import type { Database } from "@/types/database";
 
 /** 需要登入才能進入的路徑前綴 */
@@ -55,12 +56,10 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return redirectWithCookies(url, response);
   }
 
-  // 已登入還開登入頁 → 導回 App 入口（由 /onboarding 決定進哪個 workspace）
+  // 已登入還開登入頁 → 有 next（例如邀請連結）就直接前往，否則回 App 入口（由 /onboarding 決定 workspace）
   if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/onboarding";
-    url.search = "";
-    return redirectWithCookies(url, response);
+    const target = resolveNextPath(request.nextUrl.searchParams.get("next"), request.nextUrl.origin);
+    return redirectWithCookies(new URL(target, request.nextUrl.origin), response);
   }
 
   return response;

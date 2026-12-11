@@ -25,8 +25,8 @@ import { removePublicImage, uploadPublicImage, validateImage } from "@/lib/stora
 import { createClient } from "@/lib/supabase/client";
 import { createWorkspaceSchema, type CreateWorkspaceInput } from "@/lib/validations/workspace";
 
-/** 與 workspace-logos bucket 的 allowed_mime_types 一致（見 migration 000004） */
-const LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+/** 與 workspace-logos bucket 的 allowed_mime_types 一致（SVG 可夾帶腳本，已於 migration 000005 移除） */
+const LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 export function GeneralSettingsForm() {
   const t = useTranslations();

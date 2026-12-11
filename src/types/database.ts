@@ -559,10 +559,8 @@ export type Database = {
           rank: number;
         }[];
       };
-      workspace_limits: {
-        Args: { p_workspace_id: string };
-        Returns: Database["public"]["Tables"]["plan_limits"]["Row"];
-      };
+      // 只有 service role 可呼叫（Storage 孤兒檔案清理排程）
+      list_orphan_attachments: { Args: { p_limit?: number }; Returns: { name: string }[] };
       is_workspace_member: { Args: { p_workspace_id: string }; Returns: boolean };
       workspace_role_of: {
         Args: { p_workspace_id: string };

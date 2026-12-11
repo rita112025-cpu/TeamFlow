@@ -9,6 +9,7 @@
 > | `20261129000002_functions_triggers.sql` | 權限 helper、自動化 Trigger（活動紀錄、通知、方案限制）、RPC |
 > | `20261129000003_rls_policies.sql` | 所有資料表的 Row Level Security |
 > | `20261129000004_storage_realtime.sql` | Storage buckets 與政策、Realtime publication |
+> | `20261211000005_security_hardening.sql` | 安全強化：欄位層級寫入權限、付費中不可刪 workspace、儲存額度以實際檔案計算、上限檢查加鎖 |
 
 ---
 
@@ -358,9 +359,20 @@ Timeline 用 `start_date ~ due_date`），前端共用同一份 TanStack Query �
 
 | 機制 | 用途 |
 | --- | --- |
-| Postgres Changes（`supabase_realtime` publication） | `tasks`、`task_statuses`、`task_labels`、`comments`、`attachments`、`projects`、`docs`、`doc_task_links`、`activities`、`notifications`、`workspace_members` 的變更即時推送；RLS 同樣適用，看不到的資料不會收到 |
+| Postgres Changes（`supabase_realtime` publication） | `tasks`、`task_statuses`、`task_labels`、`comments`、`attachments`、`projects`、`docs`、`doc_task_links`、`activities`、`notifications`、`workspace_members` 的變更即時推送；INSERT / UPDATE 套用 RLS，看不到的資料不會收到 |
 | Presence（`workspace:{id}` channel） | 誰在線上、誰正在看哪個任務；不需資料表 |
-| `replica identity full` | 開在 `tasks` / `comments` 等表，讓 UPDATE / DELETE 事件帶完整舊資料，前端可精準更新快取 |
+| `replica identity full` | 開在 `tasks` / `comments` 等表，讓 UPDATE 事件的 old record 帶較完整欄位 |
+
+**DELETE 事件的限制（設計前提）**：依 Supabase 官方文件，啟用 RLS 的資料表，DELETE 事件的
+old record **只有主鍵**，而且 DELETE 事件**不套用 RLS 過濾**。因此：
+
+- 前端處理 DELETE 時只用 `id` 從所有相關快取中移除，不讀取舊資料的其他欄位
+  （例如無法得知被刪任務原本在哪一欄 → 直接在整份任務快取中依 id 過濾）。
+- 主鍵是無意義的 UUID / 流水號，就算其他 workspace 的訂閱者收到也不會洩漏內容；
+  訂閱時仍以 `workspace_id=eq.{id}` filter 縮小範圍。
+- `task_labels` 這類複合主鍵的表，DELETE 只會帶 `task_id` + `label_id`，足以更新快取。
+- UPDATE 事件的 old record 在 RLS 下是否完整，官方文件沒有寫清楚，所以前端
+  **只使用 new record**（新值覆蓋快取），不做新舊值比較。
 
 ---
 

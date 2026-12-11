@@ -8,6 +8,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { isUserDisabled } from "@/lib/auth";
 import { resolveNextPath } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,8 +28,13 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && isEmailOtpType(type)) {
     const supabase = createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) {
+      // 與 /auth/callback 一致：被停用的帳號不建立 session
+      if (data.user && (await isUserDisabled(supabase, data.user.id))) {
+        await supabase.auth.signOut({ scope: "local" });
+        return NextResponse.redirect(new URL("/login?error=account_disabled", origin));
+      }
       return NextResponse.redirect(new URL(next, origin));
     }
     console.error("verifyOtp 失敗", error.message);
