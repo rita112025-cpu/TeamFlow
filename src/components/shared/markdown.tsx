@@ -4,6 +4,7 @@
 // - react-markdown 預設不渲染原始 HTML（避免 XSS），這裡不開啟 rehype-raw
 // - remark-gfm 支援表格、刪除線、待辦清單
 // - 外部連結一律新分頁開啟並加 rel="noopener noreferrer"
+// - 圖片不自動載入，改顯示成連結：避免外部圖片被用來追蹤誰看過內容
 // =============================================================================
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -34,6 +35,17 @@ export function Markdown({ content, className }: MarkdownProps) {
               <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
                 {children}
               </a>
+            );
+          },
+          img: ({ src, alt }) => {
+            const url = typeof src === "string" && /^https?:\/\//.test(src) ? src : undefined;
+            const label = alt || url || "";
+            return url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer nofollow">
+                🖼 {label}
+              </a>
+            ) : (
+              <span>{label}</span>
             );
           },
         }}

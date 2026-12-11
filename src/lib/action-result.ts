@@ -56,6 +56,7 @@ const DB_ERROR_MAP: Record<string, string> = {
   "billing:active_subscription": "errors.activeSubscription",
   "attachment:file_missing": "errors.uploadFailed",
   "attachment:invalid_path": "errors.uploadFailed",
+  "task:reparent_forbidden": "errors.reparentForbidden",
   "auth:required": "errors.authRequired",
   "auth:disabled": "errors.accountDisabled",
   "auth:email_not_confirmed": "errors.emailNotConfirmed",

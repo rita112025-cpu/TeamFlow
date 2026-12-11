@@ -197,7 +197,8 @@
     "activeSubscription": "This workspace has an active paid subscription. Cancel it before deleting the workspace.",
     "attachmentTooLarge": "Files must be 50 MB or smaller",
     "downloadFailed": "Couldn't create a download link. Please try again.",
-    "labelExists": "A label with this name already exists"
+    "labelExists": "A label with this name already exists",
+    "reparentForbidden": "Only the task's creator or an admin can change its parent task"
   },
   "nav": {
     "main": "Main navigation",

@@ -43,6 +43,7 @@ import { Input } from "@/components/ui/input";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { useCreateTask, type Task, type TaskStatus } from "@/hooks/queries/use-tasks";
 import { toErrorKey } from "@/lib/app-error";
+import { computeDropPlacement } from "@/lib/tasks";
 import { positionBetween } from "@/lib/utils";
 import { hasActiveFilters, useTaskFilters } from "@/stores/task-filter-store";
 
@@ -60,7 +61,7 @@ type ColumnItems = Record<string, string[]>;
 export function BoardView({ onCreate }: { onCreate: (defaults?: CreateTaskDefaults) => void }) {
   const t = useTranslations("board");
   const { can } = useWorkspace();
-  const { project, statuses, canEdit } = useProjectContext();
+  const { project, statuses, tasks, canEdit } = useProjectContext();
   const { filters } = useTaskFilters(project.id);
   const { visibleTasks, subtaskProgress } = useVisibleTasks({ forceManualSort: true });
   const { update } = useTaskActions();
@@ -142,16 +143,34 @@ export function BoardView({ onCreate }: { onCreate: (defaults?: CreateTaskDefaul
     const task = taskById.get(activeKey);
     if (!task) return;
     const index = ordered.indexOf(activeKey);
-    const before = index > 0 ? taskById.get(ordered[index - 1] as string) : undefined;
-    const after = index < ordered.length - 1 ? taskById.get(ordered[index + 1] as string) : undefined;
-
     const sameColumn = column === dragOrigin.current;
     if (sameColumn && (grouped[column] ?? []).indexOf(activeKey) === index) return;
 
-    update(task, {
-      ...(sameColumn ? {} : { status_id: column }),
-      position: positionBetween(before?.position ?? null, after?.position ?? null),
-    });
+    // 以完整欄位（含被篩選隱藏的任務）計算位置，避免取消篩選後順序跑掉
+    const fullColumn = tasks
+      .filter((item) => !item.parent_id && item.status_id === column && item.id !== activeKey)
+      .sort((a, b) => a.position - b.position);
+    const placement = computeDropPlacement(
+      fullColumn,
+      activeKey,
+      index > 0 ? (ordered[index - 1] ?? null) : null,
+      ordered[index + 1] ?? null,
+    );
+    const statusPatch = sameColumn ? {} : { status_id: column };
+
+    if (placement.kind === "single") {
+      update(task, { ...statusPatch, position: placement.position });
+      return;
+    }
+    // 精度用完：整欄重新編號，只送出 position 有變的任務
+    const byId = new Map(fullColumn.map((item) => [item.id, item]));
+    for (const { id, position } of placement.positions) {
+      if (id === activeKey) update(task, { ...statusPatch, position });
+      else {
+        const item = byId.get(id);
+        if (item && item.position !== position) update(item, { position });
+      }
+    }
   }
 
   const activeTask = activeId ? taskById.get(activeId) : undefined;

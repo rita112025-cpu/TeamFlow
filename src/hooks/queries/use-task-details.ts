@@ -63,8 +63,13 @@ export function useCreateComment(taskId: string) {
 export function useUpdateComment(taskId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: string }) => {
-      const { data, error } = await createClient().from("comments").update({ body }).eq("id", id).select("id");
+    mutationFn: async ({ id, body, mentionedUserIds }: { id: string; body: string; mentionedUserIds: string[] }) => {
+      // DB trigger 只會通知「新增」的 @ 對象，舊的不會重複通知
+      const { data, error } = await createClient()
+        .from("comments")
+        .update({ body, mentioned_user_ids: mentionedUserIds })
+        .eq("id", id)
+        .select("id");
       throwIfError(error);
       assertAffected(data);
     },

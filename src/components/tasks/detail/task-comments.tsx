@@ -44,6 +44,11 @@ function memberName(member: MemberWithProfile): string {
   return member.profile?.full_name || member.profile?.email || "";
 }
 
+/** 找出內文中出現「@名稱」的成員（編輯留言時沒有建議選單，改用掃描內文） */
+function findMentionedUserIds(body: string, members: MemberWithProfile[]): string[] {
+  return members.filter((member) => memberName(member) && body.includes(`@${memberName(member)}`)).map((member) => member.user_id);
+}
+
 export function TaskComments({ taskId, canEdit }: { taskId: string; canEdit: boolean }) {
   const t = useTranslations();
   const { data: comments, isLoading } = useComments(taskId);
@@ -76,6 +81,7 @@ function CommentItem({ comment, taskId }: { comment: Comment; taskId: string }) 
   const t = useTranslations();
   const format = useFormatter();
   const { user, can } = useWorkspace();
+  const { members } = useProjectContext();
   const updateComment = useUpdateComment(taskId);
   const deleteComment = useDeleteComment(taskId);
   const [editing, setEditing] = useState(false);
@@ -92,7 +98,17 @@ function CommentItem({ comment, taskId }: { comment: Comment; taskId: string }) 
       return;
     }
     updateComment.mutate(
-      { id: comment.id, body: body.slice(0, MAX_LENGTH) },
+      {
+        id: comment.id,
+        body: body.slice(0, MAX_LENGTH),
+        // 保留原本的提及，加上編輯後新出現的 @名稱（自己不算）
+        mentionedUserIds: [
+          ...new Set([
+            ...comment.mentioned_user_ids,
+            ...findMentionedUserIds(body, members).filter((id) => id !== user.id),
+          ]),
+        ],
+      },
       {
         onSuccess: () => setEditing(false),
         onError: (error) => toast.error(t(toErrorKey(error))),

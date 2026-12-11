@@ -197,7 +197,8 @@
     "activeSubscription": "此 Workspace 有進行中的付費訂閱，請先取消訂閱再刪除。",
     "attachmentTooLarge": "檔案不能超過 50 MB",
     "downloadFailed": "無法產生下載連結，請稍後再試",
-    "labelExists": "已經有同名的標籤"
+    "labelExists": "已經有同名的標籤",
+    "reparentForbidden": "只有任務建立者或管理員可以變更它的父任務"
   },
   "nav": {
     "main": "主要導覽",

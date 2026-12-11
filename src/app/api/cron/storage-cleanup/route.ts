@@ -8,6 +8,7 @@
 //       上傳超過 1 小時的檔案 → 透過 Storage API 刪除（SQL 直接刪不會移除實體檔案）。
 // 安全：必須帶 Authorization: Bearer <CRON_SECRET>，否則回 401。
 // =============================================================================
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getCronSecret } from "@/lib/env";
@@ -23,9 +24,15 @@ interface CleanupResult {
 
 export const dynamic = "force-dynamic";
 
+/** 常數時間比對 Authorization header（先雜湊成等長，避免長度不同直接拋錯） */
+function isAuthorized(header: string | null, secret: string): boolean {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(header ?? ""), digest(`Bearer ${secret}`));
+}
+
 export async function GET(request: NextRequest): Promise<NextResponse<CleanupResult | { error: string }>> {
   const secret = getCronSecret();
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!secret || !isAuthorized(request.headers.get("authorization"), secret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
