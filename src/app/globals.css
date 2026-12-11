@@ -1,0 +1,107 @@
+/* =============================================================================
+ * 全域樣式
+ * - 設計語言參考 Linear：低彩度中性灰 + 靛紫主色、細邊框、緊湊字距
+ * - 所有顏色以 HSL 變數定義（不含 hsl()），由 tailwind.config.ts 包成色票
+ * ========================================================================== */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ---------- 亮色模式 ---------- */
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 9%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 15%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 94%;
+    --accent-foreground: 240 6% 12%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
+    --ring: 243 75% 59%;
+    --radius: 0.5rem;
+
+    --sidebar: 240 5% 98%;
+    --sidebar-foreground: 240 5% 26%;
+    --sidebar-border: 240 6% 91%;
+    --sidebar-accent: 240 5% 93%;
+
+    --priority-urgent: 0 72% 51%;
+    --priority-high: 24 95% 53%;
+    --priority-medium: 45 93% 47%;
+    --priority-low: 217 91% 60%;
+    --success: 142 71% 40%;
+    --warning: 38 92% 50%;
+  }
+
+  /* ---------- 暗色模式 ---------- */
+  .dark {
+    --background: 240 6% 7%;
+    --foreground: 240 5% 92%;
+    --card: 240 6% 9%;
+    --card-foreground: 240 5% 92%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 240 5% 92%;
+    --primary: 243 80% 68%;
+    --primary-foreground: 240 10% 6%;
+    --secondary: 240 5% 14%;
+    --secondary-foreground: 240 5% 90%;
+    --muted: 240 5% 14%;
+    --muted-foreground: 240 5% 62%;
+    --accent: 240 5% 16%;
+    --accent-foreground: 240 5% 94%;
+    --destructive: 0 63% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 5% 17%;
+    --input: 240 5% 20%;
+    --ring: 243 80% 68%;
+
+    --sidebar: 240 6% 8%;
+    --sidebar-foreground: 240 5% 75%;
+    --sidebar-border: 240 5% 14%;
+    --sidebar-accent: 240 5% 14%;
+
+    --priority-urgent: 0 72% 60%;
+    --priority-high: 24 95% 60%;
+    --priority-medium: 45 93% 55%;
+    --priority-low: 217 91% 68%;
+    --success: 142 60% 50%;
+    --warning: 38 92% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* 鍵盤操作時的焦點框；滑鼠點擊不顯示 */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer utilities {
+  /* 細捲軸，避免看板橫向捲動時出現粗大的系統捲軸 */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}

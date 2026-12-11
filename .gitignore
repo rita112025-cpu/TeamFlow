@@ -1,0 +1,29 @@
+# 相依套件
+/node_modules
+
+# Next.js 建置輸出
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# 環境變數（只提交 .env.example）
+.env
+.env*.local
+
+# Supabase 本機暫存
+/supabase/.branches
+/supabase/.temp
+
+# Vercel
+.vercel
+
+# 系統 / 編輯器
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea

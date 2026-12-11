@@ -1,0 +1,22 @@
+<!--
+  變更 Email 確認信範本（Supabase Go template）
+  個人設定頁修改 Email 時寄出；驗證後回到 RedirectTo（設定頁）。
+  正式環境：Dashboard → Authentication → Email Templates → Change Email Address，貼上本檔內容。
+-->
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #18181b;">
+  <h2 style="margin: 0 0 16px; font-size: 20px;">確認新的 Email · Confirm your new email</h2>
+  <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #52525b;">
+    你正在把 TeamFlow 帳號的 Email 從 {{ .Email }} 改為 {{ .NewEmail }}。<br />
+    You're changing your TeamFlow email from {{ .Email }} to {{ .NewEmail }}.
+  </p>
+  <a
+    href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next={{ .RedirectTo | urlquery }}"
+    style="display: inline-block; padding: 10px 20px; background: #4f46e5; color: #ffffff; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: 600;"
+  >
+    確認變更 · Confirm change
+  </a>
+  <p style="margin: 24px 0 0; font-size: 12px; color: #a1a1aa;">
+    如果這不是你本人操作，請立即修改密碼。<br />
+    If you didn't request this, change your password immediately.
+  </p>
+</div>

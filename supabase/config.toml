@@ -1,0 +1,71 @@
+# =============================================================================
+# Supabase CLI 本機開發設定（`npx supabase start` 使用，需要 Docker）
+# 正式環境的 Auth 設定請到 Supabase Dashboard 調整，見 README。
+# =============================================================================
+project_id = "teamflow"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+# 本機收信測試（驗證信、重設密碼信會出現在 http://127.0.0.1:54324）
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[realtime]
+enabled = true
+
+[auth]
+enabled = true
+# 驗證信、重設密碼信中的連結會導回這個網址
+site_url = "http://localhost:3000"
+# emailRedirectTo / OAuth redirectTo 必須在允許清單內，否則 Supabase 會改導回 site_url
+additional_redirect_urls = ["http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+# 與前端驗證規則一致
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# 註冊後必須點驗證信才能登入
+enable_confirmations = true
+double_confirm_changes = true
+
+# 自訂信件範本：使用 token_hash 驗證（見 supabase/templates）
+[auth.email.template.confirmation]
+subject = "確認你的 TeamFlow 帳號 · Confirm your TeamFlow account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "重設 TeamFlow 密碼 · Reset your TeamFlow password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "確認新的 Email · Confirm your new email"
+content_path = "./supabase/templates/email_change.html"
+
+# Google OAuth：在 .env 設定 GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+redirect_uri = "http://127.0.0.1:54321/auth/v1/callback"
+skip_nonce_check = true
