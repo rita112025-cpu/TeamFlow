@@ -64,7 +64,7 @@ export function BoardView({ onCreate }: { onCreate: (defaults?: CreateTaskDefaul
   const { project, statuses, tasks, canEdit } = useProjectContext();
   const { filters } = useTaskFilters(project.id);
   const { visibleTasks, subtaskProgress } = useVisibleTasks({ forceManualSort: true });
-  const { update } = useTaskActions();
+  const { update, updateMany } = useTaskActions();
 
   const [dragItems, setDragItems] = useState<ColumnItems | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -162,15 +162,14 @@ export function BoardView({ onCreate }: { onCreate: (defaults?: CreateTaskDefaul
       update(task, { ...statusPatch, position: placement.position });
       return;
     }
-    // 精度用完：整欄重新編號，只送出 position 有變的任務
+    // 精度用完：整欄重新編號，只送出 position 有變的任務（一次 mutation，失敗只提示一次）
     const byId = new Map(fullColumn.map((item) => [item.id, item]));
-    for (const { id, position } of placement.positions) {
-      if (id === activeKey) update(task, { ...statusPatch, position });
-      else {
-        const item = byId.get(id);
-        if (item && item.position !== position) update(item, { position });
-      }
-    }
+    updateMany(
+      placement.positions.flatMap(({ id, position }) => {
+        if (id === activeKey) return [{ id, patch: { ...statusPatch, position } }];
+        return byId.get(id)?.position === position ? [] : [{ id, patch: { position } }];
+      }),
+    );
   }
 
   const activeTask = activeId ? taskById.get(activeId) : undefined;

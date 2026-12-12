@@ -44,9 +44,15 @@ function memberName(member: MemberWithProfile): string {
   return member.profile?.full_name || member.profile?.email || "";
 }
 
+/** 內文是否提及此名稱：「@名稱」後面必須是空白、標點或結尾（避免 @Anna 誤判成 Ann） */
+function hasMention(body: string, name: string): boolean {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|\\s)@${escaped}(?=$|[\\s\\p{P}])`, "u").test(body);
+}
+
 /** 找出內文中出現「@名稱」的成員（編輯留言時沒有建議選單，改用掃描內文） */
 function findMentionedUserIds(body: string, members: MemberWithProfile[]): string[] {
-  return members.filter((member) => memberName(member) && body.includes(`@${memberName(member)}`)).map((member) => member.user_id);
+  return members.filter((member) => memberName(member) && hasMention(body, memberName(member))).map((member) => member.user_id);
 }
 
 export function TaskComments({ taskId, canEdit }: { taskId: string; canEdit: boolean }) {
@@ -248,7 +254,7 @@ function CommentComposer({ taskId }: { taskId: string }) {
     if (!trimmed) return;
     // 只保留內文中仍存在的提及（使用者可能刪掉了）
     const mentionedUserIds = [...mentions.entries()]
-      .filter(([name]) => trimmed.includes(`@${name}`))
+      .filter(([name]) => hasMention(trimmed, name))
       .map(([, id]) => id);
     createComment.mutate(
       { body: trimmed.slice(0, MAX_LENGTH), mentionedUserIds: [...new Set(mentionedUserIds)] },

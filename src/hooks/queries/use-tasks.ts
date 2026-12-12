@@ -233,6 +233,35 @@ export function useUpdateTask(projectId: string) {
   });
 }
 
+/**
+ * 一次更新多筆任務（看板整欄重新編號用）
+ * - 先樂觀更新畫面
+ * - 各筆平行送出；只要有一筆失敗就拋錯（呼叫端只會收到一次錯誤）
+ * - 不論成功失敗都重新抓取，部分成功時畫面也會回到資料庫的真實狀態
+ */
+export function useUpdateTasks(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (updates: { id: string; patch: TaskPatch }[]): Promise<void> => {
+      const supabase = createClient();
+      const results = await Promise.allSettled(
+        updates.map(async ({ id, patch }) => {
+          const { data, error } = await supabase.from("tasks").update(patch).eq("id", id).select("id");
+          throwIfError(error);
+          assertAffected(data);
+        }),
+      );
+      const failed = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
+      if (failed) throw failed.reason;
+    },
+    onMutate: async (updates) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.tasks(projectId) });
+      for (const { id, patch } of updates) patchTaskCache(queryClient, projectId, id, patch as Partial<Task>);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.tasks(projectId) }),
+  });
+}
+
 export function useDeleteTask(projectId: string) {
   const queryClient = useQueryClient();
   const { workspace } = useWorkspace();
