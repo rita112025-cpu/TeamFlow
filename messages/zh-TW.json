@@ -529,5 +529,8 @@
     "comment_created": "{actor} 新增了留言",
     "attachment_added": "{actor} 上傳了附件「{file}」",
     "other": "{actor} 更新了任務"
+  },
+  "presence": {
+    "viewing": "{names} 正在查看"
   }
 }

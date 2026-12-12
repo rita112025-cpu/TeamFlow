@@ -45,6 +45,8 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { PresenceAvatars } from "@/components/shared/presence-avatars";
+import { usePresence } from "@/components/workspace/presence-provider";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { useDeleteTask, type Task } from "@/hooks/queries/use-tasks";
 import { toErrorKey } from "@/lib/app-error";
@@ -96,6 +98,7 @@ function TaskDetail({ task }: { task: Task }) {
   const { update, changeStatus, toggleLabel } = useTaskActions();
   const deleteTask = useDeleteTask(project.id);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const { viewers } = usePresence();
 
   const status = statusById.get(task.status_id);
   const assignee = task.assignee_id ? memberById.get(task.assignee_id) : undefined;
@@ -143,7 +146,8 @@ function TaskDetail({ task }: { task: Task }) {
           </Button>
         )}
         <span className="font-mono text-xs text-muted-foreground">{taskKey(project.key, task.number)}</span>
-        <div className="ml-auto flex items-center">
+        <div className="ml-auto flex items-center gap-1">
+          <PresenceAvatars userIds={viewers({ taskId: task.id })} className="mr-1" />
           <Button variant="ghost" size="icon" onClick={copyLink} aria-label={t("tasks.copyLink")}>
             <Link2 />
           </Button>

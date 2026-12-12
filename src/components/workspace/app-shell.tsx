@@ -17,6 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores/ui-store";
 
+import { PresenceProvider } from "./presence-provider";
 import { SidebarNav } from "./sidebar-nav";
 import { WorkspaceLogo } from "./workspace-logo";
 import { useWorkspace } from "./workspace-provider";
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
+    <PresenceProvider>
     <div className="flex min-h-dvh">
       {/* ---------- 桌機側邊欄 ---------- */}
       <aside
@@ -107,5 +109,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1">{children}</main>
       </div>
     </div>
+    </PresenceProvider>
   );
 }

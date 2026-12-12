@@ -529,5 +529,8 @@
     "comment_created": "{actor} commented",
     "attachment_added": "{actor} attached “{file}”",
     "other": "{actor} updated the task"
+  },
+  "presence": {
+    "viewing": "{names} viewing"
   }
 }

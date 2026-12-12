@@ -12,6 +12,7 @@
 > | `20261211000005_security_hardening.sql` | 安全強化：欄位層級寫入權限、付費中不可刪 workspace、儲存額度以實際檔案計算、上限檢查加鎖 |
 > | `20261212000006_review_fixes.sql` | 第二次審查修正：上傳額度函式權限、非 Admin 只能改自己任務的 parent_id、封存專案在資料庫層唯讀 |
 > | `20261212000007_block_delete_foreign_subtasks.sql` | Member 不能刪除底下有別人建立子任務的父任務（需 Admin 處理） |
+> | `20261212000008_realtime_authorization.sql` | Presence 使用 private channel，只有 workspace 成員能加入（realtime.messages RLS） |
 
 ---
 
@@ -362,7 +363,7 @@ Timeline 用 `start_date ~ due_date`），前端共用同一份 TanStack Query �
 | 機制 | 用途 |
 | --- | --- |
 | Postgres Changes（`supabase_realtime` publication） | `tasks`、`task_statuses`、`task_labels`、`comments`、`attachments`、`projects`、`docs`、`doc_task_links`、`activities`、`notifications`、`workspace_members` 的變更即時推送；INSERT / UPDATE 套用 RLS，看不到的資料不會收到 |
-| Presence（`workspace:{id}` channel） | 誰在線上、誰正在看哪個任務；不需資料表 |
+| Presence（`workspace:{id}` private channel） | 誰在線上、誰正在看哪個專案 / 任務；不需資料表。能否加入由 `realtime.messages` 的 RLS 決定（migration 000008），presence 只傳 user_id 與位置，名稱與頭貼由成員清單查出（避免偽造） |
 | `replica identity full` | 開在 `tasks` / `comments` 等表，讓 UPDATE 事件的 old record 帶較完整欄位 |
 
 **DELETE 事件的限制（設計前提）**：依 Supabase 官方文件，啟用 RLS 的資料表，DELETE 事件的

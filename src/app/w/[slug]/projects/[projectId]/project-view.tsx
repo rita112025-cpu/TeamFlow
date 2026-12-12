@@ -25,13 +25,16 @@ import { TaskDetailSheet } from "@/components/tasks/task-detail-sheet";
 import { TASK_VIEWS, TaskToolbar, type TaskView } from "@/components/tasks/task-toolbar";
 import { TimelineView } from "@/components/tasks/timeline-view";
 import { BoardSkeleton, ListSkeleton } from "@/components/tasks/view-skeletons";
+import { PresenceAvatars } from "@/components/shared/presence-avatars";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { usePresence, usePresenceLocation } from "@/components/workspace/presence-provider";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { useMembers } from "@/hooks/queries/use-members";
 import { useProject, type Project } from "@/hooks/queries/use-projects";
 import { useLabels, useStatuses, useTasks } from "@/hooks/queries/use-tasks";
+import { useProjectRealtime } from "@/hooks/use-project-realtime";
 import { useTaskFilterStore } from "@/stores/task-filter-store";
 
 function isTaskView(value: string | null): value is TaskView {
@@ -51,6 +54,12 @@ export function ProjectView({ initialProject }: { initialProject: Project }) {
   const labelsQuery = useLabels(workspace.id);
   const membersQuery = useMembers(workspace.id);
 
+  // 即時同步別人的變更，並回報自己正在看這個專案 / 任務
+  useProjectRealtime(project.id, workspace.id);
+  const taskIdParam = searchParams.get("task");
+  usePresenceLocation(project.id, taskIdParam);
+  const { viewers } = usePresence();
+
   const [createOpen, setCreateOpen] = useState(false);
   const [createDefaults, setCreateDefaults] = useState<CreateTaskDefaults>();
 
@@ -61,7 +70,7 @@ export function ProjectView({ initialProject }: { initialProject: Project }) {
 
   const rawView = searchParams.get("view");
   const view: TaskView = isTaskView(rawView) ? rawView : "board";
-  const taskId = searchParams.get("task");
+  const taskId = taskIdParam;
 
   function setView(next: TaskView): void {
     const params = new URLSearchParams(searchParams.toString());
@@ -104,6 +113,7 @@ export function ProjectView({ initialProject }: { initialProject: Project }) {
             <p className="hidden truncate text-xs text-muted-foreground sm:block">{project.description}</p>
           )}
         </div>
+        <PresenceAvatars userIds={viewers({ projectId: project.id })} />
         {canEdit && (
           <Button size="sm" onClick={() => openCreate()} disabled={isLoading || isError}>
             <Plus />
