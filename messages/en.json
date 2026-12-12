@@ -198,7 +198,8 @@
     "attachmentTooLarge": "Files must be 50 MB or smaller",
     "downloadFailed": "Couldn't create a download link. Please try again.",
     "labelExists": "A label with this name already exists",
-    "reparentForbidden": "Only the task's creator or an admin can change its parent task"
+    "reparentForbidden": "Only the task's creator or an admin can change its parent task",
+    "deleteHasForeignSubtasks": "This task has subtasks created by others. Ask an admin to delete it."
   },
   "nav": {
     "main": "Main navigation",

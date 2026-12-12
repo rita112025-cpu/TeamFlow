@@ -198,7 +198,8 @@
     "attachmentTooLarge": "檔案不能超過 50 MB",
     "downloadFailed": "無法產生下載連結，請稍後再試",
     "labelExists": "已經有同名的標籤",
-    "reparentForbidden": "只有任務建立者或管理員可以變更它的父任務"
+    "reparentForbidden": "只有任務建立者或管理員可以變更它的父任務",
+    "deleteHasForeignSubtasks": "這個任務底下有其他人建立的子任務，請管理員處理"
   },
   "nav": {
     "main": "主要導覽",

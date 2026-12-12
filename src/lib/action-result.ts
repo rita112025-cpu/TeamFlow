@@ -57,6 +57,7 @@ const DB_ERROR_MAP: Record<string, string> = {
   "attachment:file_missing": "errors.uploadFailed",
   "attachment:invalid_path": "errors.uploadFailed",
   "task:reparent_forbidden": "errors.reparentForbidden",
+  "task:delete_has_foreign_subtasks": "errors.deleteHasForeignSubtasks",
   "auth:required": "errors.authRequired",
   "auth:disabled": "errors.accountDisabled",
   "auth:email_not_confirmed": "errors.emailNotConfirmed",

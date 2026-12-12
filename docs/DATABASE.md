@@ -11,6 +11,7 @@
 > | `20261129000004_storage_realtime.sql` | Storage buckets 與政策、Realtime publication |
 > | `20261211000005_security_hardening.sql` | 安全強化：欄位層級寫入權限、付費中不可刪 workspace、儲存額度以實際檔案計算、上限檢查加鎖 |
 > | `20261212000006_review_fixes.sql` | 第二次審查修正：上傳額度函式權限、非 Admin 只能改自己任務的 parent_id、封存專案在資料庫層唯讀 |
+> | `20261212000007_block_delete_foreign_subtasks.sql` | Member 不能刪除底下有別人建立子任務的父任務（需 Admin 處理） |
 
 ---
 
