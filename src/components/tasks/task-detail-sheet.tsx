@@ -57,6 +57,7 @@ import { TaskActivity } from "./detail/task-activity";
 import { TaskAttachments } from "./detail/task-attachments";
 import { TaskComments } from "./detail/task-comments";
 import { TaskDescription } from "./detail/task-description";
+import { TaskDocs } from "./detail/task-docs";
 import { TaskSubtasks } from "./detail/task-subtasks";
 import { useProjectContext } from "./project-context";
 import { LabelChip, PriorityIcon, StatusIcon, useStatusName } from "./task-atoms";
@@ -289,6 +290,8 @@ function TaskDetail({ task }: { task: Task }) {
           {!task.parent_id && <TaskSubtasks task={task} canEdit={canEdit} />}
 
           <TaskAttachments taskId={task.id} canEdit={canEdit} />
+
+          <TaskDocs taskId={task.id} />
 
           <Separator />
 

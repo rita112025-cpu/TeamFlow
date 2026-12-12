@@ -4,8 +4,10 @@
 // - react-markdown 預設不渲染原始 HTML（避免 XSS），這裡不開啟 rehype-raw
 // - remark-gfm 支援表格、刪除線、待辦清單
 // - 外部連結一律新分頁開啟並加 rel="noopener noreferrer"
+// - 站內連結（以 / 開頭，例如文件裡的任務連結）用 next/link，不開新分頁
 // - 圖片不自動載入，改顯示成連結：避免外部圖片被用來追蹤誰看過內容
 // =============================================================================
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -30,6 +32,9 @@ export function Markdown({ content, className }: MarkdownProps) {
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => {
+            if (href && href.startsWith("/") && !href.startsWith("//")) {
+              return <Link href={href}>{children}</Link>;
+            }
             const external = !!href && /^https?:\/\//.test(href);
             return (
               <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>

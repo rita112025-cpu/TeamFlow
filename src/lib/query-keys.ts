@@ -17,4 +17,10 @@ export const queryKeys = {
   comments: (taskId: string) => ["task", taskId, "comments"] as const,
   attachments: (taskId: string) => ["task", taskId, "attachments"] as const,
   taskActivity: (taskId: string) => ["task", taskId, "activity"] as const,
+  docs: (workspaceId: string) => ["workspace", workspaceId, "docs"] as const,
+  doc: (docId: string) => ["doc", docId] as const,
+  /** 文件連結的任務 */
+  docTasks: (docId: string) => ["doc", docId, "tasks"] as const,
+  /** 連結到某任務的文件 */
+  taskDocs: (taskId: string) => ["task", taskId, "docs"] as const,
 };

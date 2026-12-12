@@ -13,6 +13,7 @@
 > | `20261212000006_review_fixes.sql` | 第二次審查修正：上傳額度函式權限、非 Admin 只能改自己任務的 parent_id、封存專案在資料庫層唯讀 |
 > | `20261212000007_block_delete_foreign_subtasks.sql` | Member 不能刪除底下有別人建立子任務的父任務（需 Admin 處理） |
 > | `20261212000008_realtime_authorization.sql` | Presence 使用 private channel，只有 workspace 成員能加入（realtime.messages RLS） |
+> | `20261212000009_docs_hardening.sql` | 文件內容 / 圖示長度上限、禁止巢狀頁面循環 |
 
 ---
 

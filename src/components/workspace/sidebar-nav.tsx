@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderKanban, Home, Settings, Users, type LucideIcon } from "lucide-react";
+import { FileText, FolderKanban, Home, Settings, Users, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -30,6 +30,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { path: "", labelKey: "home", icon: Home, exact: true },
   { path: "/projects", labelKey: "projects", icon: FolderKanban, exact: true },
+  { path: "/docs", labelKey: "docs", icon: FileText },
   { path: "/settings/members", labelKey: "members", icon: Users },
   { path: "/settings", labelKey: "settings", icon: Settings, exact: true },
 ];
