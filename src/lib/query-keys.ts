@@ -17,6 +17,11 @@ export const queryKeys = {
   comments: (taskId: string) => ["task", taskId, "comments"] as const,
   attachments: (taskId: string) => ["task", taskId, "attachments"] as const,
   taskActivity: (taskId: string) => ["task", taskId, "activity"] as const,
+  notifications: (workspaceId: string) => ["workspace", workspaceId, "notifications"] as const,
+  unreadCount: (workspaceId: string) => ["workspace", workspaceId, "notifications-unread"] as const,
+  /** Activity Feed；projectId 為 null 代表全部專案 */
+  activityFeed: (workspaceId: string, projectId: string | null) =>
+    ["workspace", workspaceId, "activity-feed", projectId ?? "all"] as const,
   docs: (workspaceId: string) => ["workspace", workspaceId, "docs"] as const,
   doc: (docId: string) => ["doc", docId] as const,
   /** 文件連結的任務 */

@@ -216,7 +216,8 @@
     "openMenu": "開啟選單",
     "projects": "專案",
     "yourProjects": "進行中的專案",
-    "docs": "文件"
+    "docs": "文件",
+    "activity": "活動紀錄"
   },
   "settings": {
     "title": "Workspace 設定",
@@ -639,5 +640,62 @@
         "description": "搜尋並連結一個任務"
       }
     }
+  },
+  "notifications": {
+    "title": "通知",
+    "subtitle": "被指派、被提及、有新留言時會出現在這裡",
+    "empty": "沒有通知",
+    "emptyUnread": "沒有未讀通知",
+    "emptyDesc": "有人指派任務、提到你或留言時，你會在這裡收到通知。",
+    "all": "全部",
+    "unreadTab": "未讀",
+    "unread": "未讀",
+    "markAllRead": "全部標為已讀",
+    "viewAll": "查看全部通知",
+    "remove": "刪除這則通知",
+    "bellUnread": "通知（{count} 則未讀）",
+    "open": "查看",
+    "someone": "有人",
+    "aTask": "一個任務",
+    "mention": "{actor} 在「{task}」提到了你",
+    "assigned": "{actor} 把「{task}」指派給你",
+    "comment": "{actor} 在「{task}」新增了留言",
+    "inviteAccepted": "{name} 接受了你的邀請，已加入 workspace",
+    "roleChanged": "{actor} 把你的角色從 {from} 改為 {to}",
+    "billing": "帳務提醒：請檢查訂閱與付款方式",
+    "generic": "{actor} 傳來一則通知"
+  },
+  "feed": {
+    "title": "活動紀錄",
+    "subtitle": "workspace 內所有任務、文件與成員的異動",
+    "filterProject": "依專案篩選",
+    "allProjects": "全部專案",
+    "emptyTitle": "還沒有活動",
+    "emptyDesc": "建立任務、留言或編輯後，紀錄會出現在這裡。",
+    "loadMore": "載入更多",
+    "retry": "重試",
+    "recent": "最近活動",
+    "viewAll": "查看全部",
+    "project_created": "{actor} 建立了專案「{project}」",
+    "project_archived": "{actor} 封存了專案「{project}」",
+    "project_restored": "{actor} 取消封存專案「{project}」",
+    "project_deleted": "{actor} 刪除了專案「{project}」",
+    "task_created": "{actor} 建立了任務 {task}",
+    "task_deleted": "{actor} 刪除了任務 {task}",
+    "task_title_changed": "{actor} 將任務改名為「{to}」（原：{from}）",
+    "task_status_changed": "{actor} 將 {task} 從 {from} 移到 {to}",
+    "task_completed": "{actor} 完成了 {task}",
+    "task_assigned": "{actor} 將 {task} 指派給 {to}",
+    "task_unassigned": "{actor} 取消了 {task} 的指派（原本是 {from}）",
+    "task_priority_changed": "{actor} 將 {task} 的優先級從 {from} 改為 {to}",
+    "task_due_date_changed": "{actor} 將 {task} 的截止日從 {from} 改為 {to}",
+    "comment_created": "{actor} 在 {task} 新增了留言",
+    "attachment_added": "{actor} 在 {task} 上傳了「{file}」",
+    "doc_created": "{actor} 建立了文件「{title}」",
+    "member_joined": "{name} 加入了 workspace",
+    "member_role_changed": "{actor} 將 {name} 的角色從 {from} 改為 {to}",
+    "member_removed": "{actor} 移除了成員 {name}",
+    "member_left": "{name} 離開了 workspace",
+    "other": "{actor} 進行了更新"
   }
 }

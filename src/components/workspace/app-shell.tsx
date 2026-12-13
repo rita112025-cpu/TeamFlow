@@ -10,6 +10,8 @@ import { useEffect } from "react";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { NotificationRealtime } from "@/components/notifications/notification-realtime";
 import { UserMenu } from "@/components/shared/user-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -44,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PresenceProvider>
+    <NotificationRealtime />
     <div className="flex min-h-dvh">
       {/* ---------- 桌機側邊欄 ---------- */}
       <aside
@@ -52,8 +55,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           sidebarCollapsed ? "w-14" : "w-60",
         )}
       >
-        <div className={cn("p-2", sidebarCollapsed && "px-1.5")}>
-          <WorkspaceSwitcher collapsed={sidebarCollapsed} />
+        <div className={cn("flex gap-1 p-2", sidebarCollapsed ? "flex-col items-center px-1.5" : "items-center")}>
+          <div className={cn(!sidebarCollapsed && "min-w-0 flex-1")}>
+            <WorkspaceSwitcher collapsed={sidebarCollapsed} />
+          </div>
+          <NotificationBell />
         </div>
         <div className={cn("flex-1 overflow-y-auto px-2 py-2 scrollbar-thin", sidebarCollapsed && "px-1.5")}>
           <SidebarNav collapsed={sidebarCollapsed} />
@@ -105,6 +111,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Button>
           <WorkspaceLogo name={workspace.name} logoUrl={workspace.logo_url} className="h-5 w-5 text-[10px]" />
           <span className="truncate text-sm font-medium">{workspace.name}</span>
+          <div className="ml-auto">
+            <NotificationBell />
+          </div>
         </header>
         <main className="flex-1">{children}</main>
       </div>

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FolderKanban, Users } from "lucide-react";
 
+import { RecentActivity } from "@/components/activity/recent-activity";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
@@ -83,6 +84,8 @@ export default async function WorkspaceHomePage({ params }: { params: { slug: st
           ))}
         </CardContent>
       </Card>
+
+      <RecentActivity />
     </div>
   );
 }

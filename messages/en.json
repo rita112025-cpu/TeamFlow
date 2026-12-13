@@ -216,7 +216,8 @@
     "openMenu": "Open menu",
     "projects": "Projects",
     "yourProjects": "Active projects",
-    "docs": "Docs"
+    "docs": "Docs",
+    "activity": "Activity"
   },
   "settings": {
     "title": "Workspace settings",
@@ -639,5 +640,62 @@
         "description": "Search and link a task"
       }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "You'll see assignments, mentions and new comments here",
+    "empty": "No notifications",
+    "emptyUnread": "No unread notifications",
+    "emptyDesc": "When someone assigns you a task, mentions you or comments, it shows up here.",
+    "all": "All",
+    "unreadTab": "Unread",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "remove": "Delete this notification",
+    "bellUnread": "Notifications ({count} unread)",
+    "open": "View",
+    "someone": "Someone",
+    "aTask": "a task",
+    "mention": "{actor} mentioned you in “{task}”",
+    "assigned": "{actor} assigned “{task}” to you",
+    "comment": "{actor} commented on “{task}”",
+    "inviteAccepted": "{name} accepted your invitation and joined the workspace",
+    "roleChanged": "{actor} changed your role from {from} to {to}",
+    "billing": "Billing notice: please check your subscription and payment method",
+    "generic": "{actor} sent you a notification"
+  },
+  "feed": {
+    "title": "Activity",
+    "subtitle": "Everything that changed across tasks, docs and members",
+    "filterProject": "Filter by project",
+    "allProjects": "All projects",
+    "emptyTitle": "No activity yet",
+    "emptyDesc": "Creating tasks, commenting or editing will show up here.",
+    "loadMore": "Load more",
+    "retry": "Retry",
+    "recent": "Recent activity",
+    "viewAll": "View all",
+    "project_created": "{actor} created project “{project}”",
+    "project_archived": "{actor} archived project “{project}”",
+    "project_restored": "{actor} restored project “{project}”",
+    "project_deleted": "{actor} deleted project “{project}”",
+    "task_created": "{actor} created {task}",
+    "task_deleted": "{actor} deleted {task}",
+    "task_title_changed": "{actor} renamed a task to “{to}” (was: {from})",
+    "task_status_changed": "{actor} moved {task} from {from} to {to}",
+    "task_completed": "{actor} completed {task}",
+    "task_assigned": "{actor} assigned {task} to {to}",
+    "task_unassigned": "{actor} unassigned {task} (was {from})",
+    "task_priority_changed": "{actor} changed the priority of {task} from {from} to {to}",
+    "task_due_date_changed": "{actor} changed the due date of {task} from {from} to {to}",
+    "comment_created": "{actor} commented on {task}",
+    "attachment_added": "{actor} attached “{file}” to {task}",
+    "doc_created": "{actor} created doc “{title}”",
+    "member_joined": "{name} joined the workspace",
+    "member_role_changed": "{actor} changed {name}'s role from {from} to {to}",
+    "member_removed": "{actor} removed {name}",
+    "member_left": "{name} left the workspace",
+    "other": "{actor} made an update"
   }
 }
