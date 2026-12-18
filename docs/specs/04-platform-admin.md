@@ -63,7 +63,7 @@ revoke all on public.admin_audit_log from anon, authenticated;
 
 - `action` 用 check 限定，之後新增操作時以新 migration 擴充。
 - 不加入 Realtime publication。
-- 【待決定 D4】稽核紀錄保存期限（目前不設定自動刪除）。
+- 【待決定 P-D4】稽核紀錄保存期限（目前不設定自動刪除）。
 
 ### 3.2 查詢來源
 
@@ -136,7 +136,7 @@ flowchart TD
 | 該使用者擁有的 workspace 將沒有可操作的 Owner：其他成員仍可依角色使用，但只有 Owner 能做的操作（變更方案、刪除 workspace、轉移 Owner）無人可執行 | `permissions.ts` `manageBilling`/`ownWorkspace` 為 owner；`transfer_workspace_ownership` 只允許 Owner 呼叫 |
 | 付費訂閱會繼續扣款 | 停用不會呼叫 Stripe |
 
-【待決定 D1】是否提供「管理員轉移 Owner」功能（需要新的 service-role 專用 RPC）。本規格先只做提示。
+【待決定 P-D1】是否提供「管理員轉移 Owner」功能（需要新的 service-role 專用 RPC）。本規格先只做提示。
 
 ### 4.5 讀取（Server Component 內以 service role 查詢）
 
@@ -191,7 +191,7 @@ flowchart TD
 | `errors.cannotDisableAdmin` | 不能停用平台管理員 |
 | `errors.userNotFound` | 找不到此使用者 |
 
-【待決定 D3】後台是否需要中英文雙語；若只給內部使用，可只做 zh-TW，但仍需在 `en.json` 補 key 避免缺字。
+【待決定 P-D3】後台是否需要中英文雙語；若只給內部使用，可只做 zh-TW，但仍需在 `en.json` 補 key 避免缺字。
 
 ## 7. 驗收標準
 
@@ -222,11 +222,11 @@ update public.profiles set is_platform_admin = true where lower(email) = lower('
 
 | # | 問題 | 選項 | 建議 |
 | --- | --- | --- | --- |
-| D1 | 停用 Owner 後 workspace 的處理 | a. 只提示 b. 新增「管理員轉移 Owner」 | 先 a；有實際需求再做 b |
-| D2 | 能否停用其他平台管理員 | a. 不能 b. 能 | a，避免互相停用；需要時以 SQL 處理 |
-| D3 | 後台語系 | a. 雙語 b. 只 zh-TW | a，與全站一致 |
-| D4 | 稽核紀錄保存期限 | a. 永久 b. 定期清除 | a |
-| D5 | 停用時是否同時取消其付費訂閱 | a. 不取消 b. 取消 | a；在 Stripe Dashboard 人工處理 |
+| P-D1 | 停用 Owner 後 workspace 的處理 | a. 只提示 b. 新增「管理員轉移 Owner」 | 先 a；有實際需求再做 b |
+| P-D2 | 能否停用其他平台管理員 | a. 不能 b. 能 | a，避免互相停用；需要時以 SQL 處理 |
+| P-D3 | 後台語系 | a. 雙語 b. 只 zh-TW | a，與全站一致 |
+| P-D4 | 稽核紀錄保存期限 | a. 永久 b. 定期清除 | a |
+| P-D5 | 停用時是否同時取消其付費訂閱 | a. 不取消 b. 取消 | a；在 Stripe Dashboard 人工處理 |
 | V1 | 停用後、既有 access token 到期前，Supabase Realtime 既有連線是否仍收到事件 | 實測：停用後觀察 A 已開啟的專案頁 | 實作時驗證並記錄結果 |
 | V2 | `ban_duration` 長期停用的字串格式 | 查 Supabase 官方文件並在本機實測 | 實作前確認 |
 

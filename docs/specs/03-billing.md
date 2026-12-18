@@ -252,7 +252,7 @@ price → 方案對照只依 `getStripeEnv()` 的 4 個 Price ID；收到不在�
 | 其他事件 | `200 { received: true, ignored: true }`（不寫 `stripe_events`） |
 | 成功 | `200 { received: true, result }` |
 | 處理錯誤 | `500`，`console.error` 記錄 event id 與錯誤；Stripe 會重送 |
-| 無法對應 workspace | `metadata.workspace_id` 不存在、以 `customer` 反查也查不到時：回錯誤並記錄（`console.error` 記錄 event id 與 customer id，等人工處理）；狀態碼【待決定 B-D7】 |
+| 無法對應 workspace | `metadata.workspace_id` 不存在、以 `customer` 反查也查不到時：`200 { received: true, unmatched: true }`，Stripe 不重送；`console.error` 記錄 event id 與 customer id，事件存入待處理清單，事後補上綁定再重播（見 B-D7） |
 
 事件處理：
 
@@ -271,7 +271,7 @@ flowchart TD
     G --> H{metadata.workspace_id 存在}
     H -->|否| H2[以 customer 反查 subscriptions.stripe_customer_id]
     H2 -->|查到| I{price 在 4 個 Price ID 內}
-    H2 -->|查不到| H1["回錯誤 + log：無法對應 workspace（狀態碼待決定 B-D7）"]
+    H2 -->|查不到| H1["200 + log：無法對應 workspace，存入待處理清單（B-D7）"]
     H -->|是| H3{customer 反查結果與 metadata 一致}
     H3 -->|不一致| H4[500 + log：workspace 對應不一致]
     H3 -->|一致或反查無結果| I
@@ -287,7 +287,7 @@ flowchart TD
 - **一律重新讀取訂閱**（`subscriptions.retrieve`），不直接使用事件 payload 中的訂閱物件。事件可能亂序送達，重新讀取可確保寫入的是當下最新狀態。
 - `invoice.payment_failed` 以 `p_sync = true` 同步狀態，並帶 `p_notify_payload = { invoice_id, amount_due, currency, hosted_invoice_url }`。
 - `customer.subscription.deleted`：重新讀取會得到 `status = canceled` 的訂閱，依 §3.3 寫成 `free`。
-- workspace 對應優先順序：`subscription.metadata.workspace_id` → 以 `customer` 反查 `subscriptions.stripe_customer_id`。metadata 沒有時以 customer 反查，反查成功就照正常流程處理；兩者都查不到才回錯誤並記錄，等人工處理（狀態碼見【待決定 B-D7】）。兩者都有但不一致時以 500 拒絕並記錄（避免錯誤寫入別的 workspace）。
+- workspace 對應優先順序：`subscription.metadata.workspace_id` → 以 `customer` 反查 `subscriptions.stripe_customer_id`。metadata 沒有時以 customer 反查，反查成功就照正常流程處理；兩者都查不到時回 200 並記錄，事件存入待處理清單，事後補上綁定再重播（見 B-D7）。這種情況不呼叫 `apply_stripe_event`、不寫入 `stripe_events`，重播時才不會被當成重複事件略過。查不到 workspace 是資料問題，重送同一事件不會變好，所以不用非 2xx；非 2xx 只用於暫時性故障（例如資料庫連不上）。待處理清單的存放方式本規格尚未設計。兩者都有但不一致時以 500 拒絕並記錄（避免錯誤寫入別的 workspace）。
 
 ### 4.5 Client 查詢
 
@@ -410,7 +410,7 @@ sequenceDiagram
 | B-D4 | 是否提供試用期 | a. 不提供 b. `subscription_data.trial_period_days` | a |
 | B-D5 | Owner 轉移後，Stripe customer 的 email 是否同步為新 Owner | a. 不同步（Portal 可自行改） b. 轉移時更新 | a，先記錄為已知行為 |
 | B-D6 | 降級後超量資源的處理 | 沿用 `docs/DATABASE.md` §3.2：保留、不可新增 | 沿用 |
-| B-D7 | Webhook 無法對應 workspace（metadata 沒有、customer 反查也查不到）時回哪個狀態碼 | a. 2xx（例如 `200 { received: true, unmatched: true }`），Stripe 不重送，只靠記錄人工處理 b. 非 2xx，Stripe 會重送 | 未定 |
+| B-D7 | Webhook 無法對應 workspace（metadata 沒有、customer 反查也查不到）時回哪個狀態碼 | a. 2xx（例如 `200 { received: true, unmatched: true }`），Stripe 不重送，只靠記錄人工處理 b. 非 2xx，Stripe 會重送 | **已定 a**（Rita，2026-12-18）：記錄並存入待處理清單，補綁定後重播；非 2xx 只用於暫時性故障 |
 
 ## 10. Review 檢查重點
 
