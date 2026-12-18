@@ -11,7 +11,7 @@
 
 **不做（本規格範圍外）**
 
-- 刪除帳號：見 §8 D5，需另立規格。
+- 刪除帳號：見 §8 A-D5，需另立規格。
 - 連結 / 解除 Google 帳號。
 - 通知偏好（目前沒有通知設定資料表）。
 - 兩步驟驗證。
@@ -113,7 +113,7 @@ Supabase `updateUser({ password })` 本身不驗證目前密碼。`@supabase/aut
 | 時機 | 行為 |
 | --- | --- |
 | 使用者在設定頁或使用者選單切換主題 | `next-themes` 立即切換 + 呼叫 `setTheme` 寫入 profile（失敗只記錄，不打斷 UI，與 `setLocale` 一致） |
-| 登入後首次載入 | 【待決定 D2】是否以 `profiles.theme` 覆蓋瀏覽器端設定 |
+| 登入後首次載入 | 【待決定 A-D2】是否以 `profiles.theme` 覆蓋瀏覽器端設定 |
 
 ## 5. 頁面與流程
 
@@ -202,7 +202,7 @@ flowchart TD
 | A4 | 上傳 png/jpeg/webp/gif ≤ 2MB 成功；其他格式或過大顯示錯誤 | 手動 |
 | A5 | 換頭貼後，舊檔從 `avatars` bucket 刪除；Google 頭貼 URL 不會被嘗試刪除 | Supabase Storage 檢查 |
 | A6 | `setAvatar` 傳入其他使用者資料夾或外部網址 → `errors.invalidInput` | 直接呼叫 action |
-| A7 | 切換語系 / 主題後，在另一個瀏覽器登入同帳號看到相同設定（主題依 D2 決定） | 兩個瀏覽器 |
+| A7 | 切換語系 / 主題後，在另一個瀏覽器登入同帳號看到相同設定（主題依 A-D2 決定） | 兩個瀏覽器 |
 | A8 | 變更 Email：送出後 `profiles.email` 尚未變更；完成確認後才變更 | 本機 Inbucket（`supabase start`）+ SQL |
 | A9 | 變更密碼：目前密碼錯誤被拒；成功後可用新密碼登入，舊密碼無法登入 | 手動 |
 | A10 | Google 登入帳號看不到變更密碼表單 | 手動 |
@@ -214,11 +214,11 @@ flowchart TD
 
 | # | 問題 | 選項 / 驗證方式 | 建議 |
 | --- | --- | --- | --- |
-| D1 | 驗證目前密碼的方式 | §4.3 A / B | A |
-| D2 | 登入時是否以 `profiles.theme` 覆蓋瀏覽器主題 | a. 覆蓋 b. 只在設定頁顯示，瀏覽器端優先 | a，與語系行為一致 |
-| D3 | 頁面路徑 | `/settings`（middleware 已保護）或 `/account` | `/settings` |
-| D4 | 設定頁是否要在 workspace 外框（側邊欄）內顯示 | a. 獨立頁面 + `AppTopBar` b. 放在 `/w/{slug}/account` | a，個人設定不屬於任何 workspace |
-| D5 | 刪除帳號 | 不在本規格。已知限制：`workspaces.owner_id` 為 `on delete restrict`（`init_schema.sql:116`），擁有 workspace 的使用者必須先轉移或刪除 workspace，且付費 workspace 受 `workspaces_before_delete` 限制 | 另立規格 |
+| A-D1 | 驗證目前密碼的方式 | §4.3 A / B | A |
+| A-D2 | 登入時是否以 `profiles.theme` 覆蓋瀏覽器主題 | a. 覆蓋 b. 只在設定頁顯示，瀏覽器端優先 | a，與語系行為一致 |
+| A-D3 | 頁面路徑 | `/settings`（middleware 已保護）或 `/account` | `/settings` |
+| A-D4 | 設定頁是否要在 workspace 外框（側邊欄）內顯示 | a. 獨立頁面 + `AppTopBar` b. 放在 `/w/{slug}/account` | a，個人設定不屬於任何 workspace |
+| A-D5 | 刪除帳號 | 不在本規格。已知限制：`workspaces.owner_id` 為 `on delete restrict`（`init_schema.sql:116`），擁有 workspace 的使用者必須先轉移或刪除 workspace，且付費 workspace 受 `workspaces_before_delete` 限制 | 另立規格 |
 | V1 | 確認信點擊後是否能回到 `/settings/security` | 已讀程式碼確認可行（§4.2）；仍需在本機 Inbucket 實際點一次 | 實作時驗收 A8 一併確認 |
 | V2 | 雲端 Supabase 的 Secure password change / Secure email change 設定狀態 | Supabase Dashboard → Auth 設定 | 實作前確認 |
 
