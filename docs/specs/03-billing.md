@@ -11,7 +11,7 @@
 
 **不做（本規格範圍外）**
 
-- 稅務計算（Stripe Tax）、優惠碼、試用期（見 §9 D4）。
+- 稅務計算（Stripe Tax）、優惠碼、試用期（見 §9 B-D4）。
 - 發票列表頁（由 Customer Portal 提供）。
 - 用量計費（metered billing）。
 - 多幣別（`src/lib/plans.ts` 只定義美元價格）。
@@ -186,8 +186,8 @@ grant execute on function public.workspace_usage(uuid) to authenticated;
 | Stripe `subscription.status` | 寫入 `subscriptions.status` | 有效方案 `plan`（同時寫入 `workspaces.plan`） |
 | --- | --- | --- |
 | `active`、`trialing` | 同值 | 依 price 對應的方案 |
-| `past_due` | `past_due` | 【待決定 D1】建議：維持付費方案（Stripe 仍在重試扣款） |
-| `unpaid`、`paused` | 同值 | 【待決定 D1】建議：`free` |
+| `past_due` | `past_due` | 【待決定 B-D1】建議：維持付費方案（Stripe 仍在重試扣款） |
+| `unpaid`、`paused` | 同值 | 【待決定 B-D1】建議：`free` |
 | `canceled`、`incomplete_expired` | 同值 | `free` |
 | `incomplete` | `incomplete` | `free`（首次付款尚未完成） |
 
@@ -252,6 +252,7 @@ price → 方案對照只依 `getStripeEnv()` 的 4 個 Price ID；收到不在�
 | 其他事件 | `200 { received: true, ignored: true }`（不寫 `stripe_events`） |
 | 成功 | `200 { received: true, result }` |
 | 處理錯誤 | `500`，`console.error` 記錄 event id 與錯誤；Stripe 會重送 |
+| 無法對應 workspace | `metadata.workspace_id` 不存在、以 `customer` 反查也查不到時：回錯誤並記錄（`console.error` 記錄 event id 與 customer id，等人工處理）；狀態碼【待決定 B-D7】 |
 
 事件處理：
 
@@ -268,8 +269,12 @@ flowchart TD
     E --> G
     F --> G
     G --> H{metadata.workspace_id 存在}
-    H -->|否| H1[500 + log：無法對應 workspace]
-    H -->|是| I{price 在 4 個 Price ID 內}
+    H -->|否| H2[以 customer 反查 subscriptions.stripe_customer_id]
+    H2 -->|查到| I{price 在 4 個 Price ID 內}
+    H2 -->|查不到| H1["回錯誤 + log：無法對應 workspace（狀態碼待決定 B-D7）"]
+    H -->|是| H3{customer 反查結果與 metadata 一致}
+    H3 -->|不一致| H4[500 + log：workspace 對應不一致]
+    H3 -->|一致或反查無結果| I
     I -->|否| I1[500 + log：未知 price]
     I -->|是| J[依 §3.3 換算有效方案]
     J --> K["rpc apply_stripe_event（單一交易）"]
@@ -282,7 +287,7 @@ flowchart TD
 - **一律重新讀取訂閱**（`subscriptions.retrieve`），不直接使用事件 payload 中的訂閱物件。事件可能亂序送達，重新讀取可確保寫入的是當下最新狀態。
 - `invoice.payment_failed` 以 `p_sync = true` 同步狀態，並帶 `p_notify_payload = { invoice_id, amount_due, currency, hosted_invoice_url }`。
 - `customer.subscription.deleted`：重新讀取會得到 `status = canceled` 的訂閱，依 §3.3 寫成 `free`。
-- workspace 對應優先順序：`subscription.metadata.workspace_id` → 以 `customer` 反查 `subscriptions.stripe_customer_id`。兩者不一致時以 500 拒絕並記錄（避免錯誤寫入別的 workspace）。
+- workspace 對應優先順序：`subscription.metadata.workspace_id` → 以 `customer` 反查 `subscriptions.stripe_customer_id`。metadata 沒有時以 customer 反查，反查成功就照正常流程處理；兩者都查不到才回錯誤並記錄，等人工處理（狀態碼見【待決定 B-D7】）。兩者都有但不一致時以 500 拒絕並記錄（避免錯誤寫入別的 workspace）。
 
 ### 4.5 Client 查詢
 
@@ -291,7 +296,7 @@ flowchart TD
 | `useSubscription` | 既有 | 帳單頁沿用 |
 | `useWorkspaceUsage(workspaceId)` | `src/hooks/queries/use-subscription.ts` 新增 | 呼叫 `workspace_usage` RPC；queryKey `queryKeys.usage(workspaceId)` |
 
-**即時更新**：`subscriptions` 目前不在 `supabase_realtime` publication（`20261129000004_storage_realtime.sql:144-155`）。結帳成功回到帳單頁時，前端以 3 秒間隔 refetch `useSubscription`，最多 10 次或方案變更即停止。【待決定 D3】是否改為把 `subscriptions` 加入 Realtime。
+**即時更新**：`subscriptions` 目前不在 `supabase_realtime` publication（`20261129000004_storage_realtime.sql:144-155`）。結帳成功回到帳單頁時，前端以 3 秒間隔 refetch `useSubscription`，最多 10 次或方案變更即停止。【待決定 B-D3】是否改為把 `subscriptions` 加入 Realtime。
 
 ## 5. 頁面與流程
 
@@ -392,19 +397,20 @@ sequenceDiagram
 | --- | --- |
 | Products / Prices | Pro、Team 各月付 / 年付共 4 個 Price，金額與 `src/lib/plans.ts` 一致 |
 | Webhook endpoint | `https://<網域>/api/stripe/webhook`，訂閱 §4.4 的 5 種事件，取得 `whsec_` |
-| Customer Portal | 開啟：更新付款方式、檢視發票、取消訂閱（期末取消）；【待決定 D2】是否開啟方案切換 |
+| Customer Portal | 開啟：更新付款方式、檢視發票、取消訂閱（期末取消）；【待決定 B-D2】是否開啟方案切換 |
 | Vercel 環境變數 | `.env.example` 的 Stripe 區塊 |
 
 ## 9. 【待決定】清單
 
 | # | 問題 | 選項 | 建議 |
 | --- | --- | --- | --- |
-| D1 | `past_due` / `unpaid` / `paused` 的有效方案 | 見 §3.3 | `past_due` 維持付費；`unpaid`、`paused` 降為 free |
-| D2 | Pro ↔ Team、月 ↔ 年 切換方式 | a. Customer Portal 方案切換 b. 自建 action（`subscriptions.update`） | a：程式量少，按比例計費由 Stripe 處理 |
-| D3 | 結帳後畫面更新方式 | a. 輪詢 b. `subscriptions` 加入 Realtime publication | a：不需改 publication |
-| D4 | 是否提供試用期 | a. 不提供 b. `subscription_data.trial_period_days` | a |
-| D5 | Owner 轉移後，Stripe customer 的 email 是否同步為新 Owner | a. 不同步（Portal 可自行改） b. 轉移時更新 | a，先記錄為已知行為 |
-| D6 | 降級後超量資源的處理 | 沿用 `docs/DATABASE.md` §3.2：保留、不可新增 | 沿用 |
+| B-D1 | `past_due` / `unpaid` / `paused` 的有效方案 | 見 §3.3 | `past_due` 維持付費；`unpaid`、`paused` 降為 free |
+| B-D2 | Pro ↔ Team、月 ↔ 年 切換方式 | a. Customer Portal 方案切換 b. 自建 action（`subscriptions.update`） | a：程式量少，按比例計費由 Stripe 處理 |
+| B-D3 | 結帳後畫面更新方式 | a. 輪詢 b. `subscriptions` 加入 Realtime publication | a：不需改 publication |
+| B-D4 | 是否提供試用期 | a. 不提供 b. `subscription_data.trial_period_days` | a |
+| B-D5 | Owner 轉移後，Stripe customer 的 email 是否同步為新 Owner | a. 不同步（Portal 可自行改） b. 轉移時更新 | a，先記錄為已知行為 |
+| B-D6 | 降級後超量資源的處理 | 沿用 `docs/DATABASE.md` §3.2：保留、不可新增 | 沿用 |
+| B-D7 | Webhook 無法對應 workspace（metadata 沒有、customer 反查也查不到）時回哪個狀態碼 | a. 2xx（例如 `200 { received: true, unmatched: true }`），Stripe 不重送，只靠記錄人工處理 b. 非 2xx，Stripe 會重送 | 未定 |
 
 ## 10. Review 檢查重點
 
