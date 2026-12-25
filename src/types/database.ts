@@ -207,6 +207,12 @@ export type Database = {
         };
         Relationships: [Rel<"subscriptions_workspace_id_fkey", "workspace_id", "workspaces", true>];
       };
+      stripe_unmatched_events: {
+        Row: { event_id: string; type: string; customer_id: string | null; subscription_id: string | null; created_at: string };
+        Insert: { event_id: string; type: string; customer_id?: string | null; subscription_id?: string | null };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       stripe_events: {
         Row: { id: string; type: string; processed_at: string };
         Insert: { id: string; type: string; processed_at?: string };
@@ -558,6 +564,32 @@ export type Database = {
           number: number | null;
           rank: number;
         }[];
+      };
+      // 只有 service role 可呼叫（Stripe Webhook 的唯一寫入入口）
+      apply_stripe_event: {
+        Args: {
+          p_event_id: string;
+          p_event_type: string;
+          p_workspace_id: string;
+          p_sync: boolean;
+          p_customer_id: string | null;
+          p_subscription_id: string | null;
+          p_price_id: string | null;
+          p_plan: Database["public"]["Enums"]["plan_tier"] | null;
+          p_interval: Database["public"]["Enums"]["billing_interval"] | null;
+          p_status: Database["public"]["Enums"]["subscription_status"] | null;
+          p_period_start: string | null;
+          p_period_end: string | null;
+          p_cancel_at_period_end: boolean | null;
+          p_canceled_at: string | null;
+          p_notify_payload: Json | null;
+        };
+        Returns: string;
+      };
+      // 帳單頁用量（Admin 以上）
+      workspace_usage: {
+        Args: { p_workspace_id: string };
+        Returns: { active_projects: number; members: number; pending_invitations: number; storage_bytes: number }[];
       };
       // 只有 service role 可呼叫（Storage 孤兒檔案清理排程）
       list_orphan_attachments: { Args: { p_limit?: number }; Returns: { name: string }[] };

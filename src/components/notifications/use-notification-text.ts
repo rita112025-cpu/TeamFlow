@@ -76,7 +76,7 @@ export function useNotificationText(): (notification: NotificationLike, actorNam
             href: `${base}/settings/members`,
           };
         case "billing":
-          return { text: t("billing"), excerpt: null, href: `${base}/settings` };
+          return { text: t("billing"), excerpt: null, href: `${base}/settings/billing` };
         default:
           return { text: t("generic", { actor }), excerpt: null, href: base };
       }

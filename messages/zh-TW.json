@@ -201,7 +201,10 @@
     "reparentForbidden": "只有任務建立者或管理員可以變更它的父任務",
     "deleteHasForeignSubtasks": "這個任務底下有其他人建立的子任務，請管理員處理",
     "docConflict": "這篇文件已被其他人更新，請重新載入",
-    "docCycle": "不能把文件移到它自己的子頁面底下"
+    "docCycle": "不能把文件移到它自己的子頁面底下",
+    "alreadySubscribed": "此 Workspace 已有付費訂閱，請從「管理付款與發票」變更方案",
+    "noBillingAccount": "尚未建立付款資料",
+    "billingUnavailable": "付款服務暫時無法使用，請稍後再試"
   },
   "nav": {
     "main": "主要導覽",
@@ -225,7 +228,8 @@
     "tabs": {
       "label": "設定分頁",
       "general": "一般",
-      "members": "成員"
+      "members": "成員",
+      "billing": "帳單"
     },
     "generalTitle": "一般設定",
     "generalDescription": "Workspace 的名稱、網址與 Logo，所有成員都看得到。",
@@ -261,7 +265,8 @@
     "deleteConfirmTitle": "永久刪除「{workspace}」？",
     "deleteConfirmDescription": "所有成員都會失去存取權，所有資料將被永久刪除且無法復原。",
     "typeToConfirm": "請輸入「{workspace}」以確認",
-    "deleted": "已刪除「{workspace}」"
+    "deleted": "已刪除「{workspace}」",
+    "goToBilling": "前往帳單頁"
   },
   "members": {
     "title": "成員",
@@ -697,5 +702,58 @@
     "member_removed": "{actor} 移除了成員 {name}",
     "member_left": "{name} 離開了 workspace",
     "other": "{actor} 進行了更新"
+  },
+  "billing": {
+    "title": "帳單",
+    "currentPlan": "目前方案",
+    "current": "目前",
+    "unlimited": "無限",
+    "freeDescription": "此 Workspace 使用免費方案。升級可取得更多專案、成員與儲存空間。",
+    "billedAs": "{interval}計費，本期到 {date} 結束。",
+    "managePortal": "管理付款與發票",
+    "usage": "用量",
+    "usageDescription": "計算方式與實際上限檢查一致。",
+    "projects": "進行中的專案",
+    "membersWithInvites": "成員（含 {invites} 個待接受邀請）",
+    "storage": "儲存空間",
+    "plans": "方案",
+    "intervalLabel": "計費週期",
+    "ownerOnly": "只有 Owner 可以變更方案。",
+    "upgrade": "升級到 {plan}",
+    "changeInPortal": "在帳單入口變更",
+    "checkoutProcessing": "已收到付款，正在更新方案，可能需要幾秒鐘…",
+    "checkoutCanceled": "已取消結帳，沒有扣款。",
+    "pastDue": "扣款失敗。請到帳單入口更新付款方式，以保留目前方案。",
+    "cancelsOn": "此訂閱已取消，將於 {date} 降回免費方案。",
+    "plan": {
+      "free": "免費",
+      "pro": "Pro",
+      "team": "Team"
+    },
+    "interval": {
+      "month": "月付",
+      "year": "年付"
+    },
+    "perInterval": {
+      "month": "月",
+      "year": "年"
+    },
+    "status": {
+      "trialing": "試用中",
+      "active": "使用中",
+      "past_due": "扣款失敗",
+      "canceled": "已取消",
+      "incomplete": "未完成",
+      "incomplete_expired": "已過期",
+      "unpaid": "未付款",
+      "paused": "已暫停"
+    },
+    "limits": {
+      "projects": "{count} 個進行中專案",
+      "unlimitedProjects": "專案無限制",
+      "members": "最多 {count} 位成員",
+      "unlimitedMembers": "成員無限制",
+      "storage": "{size} 儲存空間"
+    }
   }
 }

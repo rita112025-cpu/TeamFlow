@@ -8,6 +8,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -35,7 +36,7 @@ import { assertAffected, throwIfError, toErrorKey } from "@/lib/app-error";
 import { createClient } from "@/lib/supabase/client";
 
 /** 單一危險操作列：說明 + 右側按鈕 */
-function DangerRow({ title, description, action }: { title: string; description: string; action: React.ReactNode }) {
+function DangerRow({ title, description, action }: { title: string; description: React.ReactNode; action: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -221,7 +222,18 @@ function DeleteWorkspace() {
   return (
     <DangerRow
       title={t("danger.deleteTitle")}
-      description={blockedByBilling ? t("danger.deleteBlockedByBilling") : t("danger.deleteDescription")}
+      description={
+        blockedByBilling ? (
+          <>
+            {t("danger.deleteBlockedByBilling")}{" "}
+            <Link href={`/w/${workspace.slug}/settings/billing`} className="font-medium text-foreground underline underline-offset-2">
+              {t("danger.goToBilling")}
+            </Link>
+          </>
+        ) : (
+          t("danger.deleteDescription")
+        )
+      }
       action={
         <AlertDialog
           open={open}

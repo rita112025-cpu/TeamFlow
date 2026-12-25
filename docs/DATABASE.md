@@ -14,6 +14,7 @@
 > | `20261212000007_block_delete_foreign_subtasks.sql` | Member 不能刪除底下有別人建立子任務的父任務（需 Admin 處理） |
 > | `20261212000008_realtime_authorization.sql` | Presence 使用 private channel，只有 workspace 成員能加入（realtime.messages RLS） |
 > | `20261212000009_docs_hardening.sql` | 文件內容 / 圖示長度上限、禁止巢狀頁面循環 |
+> | `20261218000011_billing.sql` | Stripe Webhook 唯一寫入入口 `apply_stripe_event`（事件去重、同步訂閱與方案、付款失敗通知，單一交易）、帳單頁用量 `workspace_usage`、無法對應 workspace 的事件清單 `stripe_unmatched_events` |
 
 ---
 

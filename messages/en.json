@@ -201,7 +201,10 @@
     "reparentForbidden": "Only the task's creator or an admin can change its parent task",
     "deleteHasForeignSubtasks": "This task has subtasks created by others. Ask an admin to delete it.",
     "docConflict": "This doc was updated by someone else. Please reload.",
-    "docCycle": "A doc can't be moved under its own subpage"
+    "docCycle": "A doc can't be moved under its own subpage",
+    "alreadySubscribed": "This workspace already has a paid subscription. Change it from \"Manage payment and invoices\"",
+    "noBillingAccount": "No payment details yet",
+    "billingUnavailable": "Payments are temporarily unavailable. Please try again later"
   },
   "nav": {
     "main": "Main navigation",
@@ -225,7 +228,8 @@
     "tabs": {
       "label": "Settings sections",
       "general": "General",
-      "members": "Members"
+      "members": "Members",
+      "billing": "Billing"
     },
     "generalTitle": "General",
     "generalDescription": "Your workspace name, URL and logo, visible to all members.",
@@ -261,7 +265,8 @@
     "deleteConfirmTitle": "Permanently delete “{workspace}”?",
     "deleteConfirmDescription": "All members will lose access and all data will be permanently deleted.",
     "typeToConfirm": "Type “{workspace}” to confirm",
-    "deleted": "Deleted “{workspace}”"
+    "deleted": "Deleted “{workspace}”",
+    "goToBilling": "Go to billing"
   },
   "members": {
     "title": "Members",
@@ -697,5 +702,58 @@
     "member_removed": "{actor} removed {name}",
     "member_left": "{name} left the workspace",
     "other": "{actor} made an update"
+  },
+  "billing": {
+    "title": "Billing",
+    "currentPlan": "Current plan",
+    "current": "Current",
+    "unlimited": "Unlimited",
+    "freeDescription": "This workspace is on the Free plan. Upgrade to unlock more projects, members and storage.",
+    "billedAs": "Billed {interval}. Current period ends {date}.",
+    "managePortal": "Manage payment and invoices",
+    "usage": "Usage",
+    "usageDescription": "Counted the same way the limits are enforced.",
+    "projects": "Active projects",
+    "membersWithInvites": "Members (incl. {invites, plural, one {# pending invite} other {# pending invites}})",
+    "storage": "Storage",
+    "plans": "Plans",
+    "intervalLabel": "Billing interval",
+    "ownerOnly": "Only the Owner can change the plan.",
+    "upgrade": "Upgrade to {plan}",
+    "changeInPortal": "Change in billing portal",
+    "checkoutProcessing": "Payment received. Updating your plan, this can take a few seconds...",
+    "checkoutCanceled": "Checkout was canceled. You have not been charged.",
+    "pastDue": "We couldn't charge your payment method. Please update it in the billing portal to keep your plan.",
+    "cancelsOn": "This subscription is canceled and will return to Free on {date}.",
+    "plan": {
+      "free": "Free",
+      "pro": "Pro",
+      "team": "Team"
+    },
+    "interval": {
+      "month": "monthly",
+      "year": "yearly"
+    },
+    "perInterval": {
+      "month": "month",
+      "year": "year"
+    },
+    "status": {
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Payment failed",
+      "canceled": "Canceled",
+      "incomplete": "Incomplete",
+      "incomplete_expired": "Expired",
+      "unpaid": "Unpaid",
+      "paused": "Paused"
+    },
+    "limits": {
+      "projects": "{count, plural, one {# active project} other {# active projects}}",
+      "unlimitedProjects": "Unlimited projects",
+      "members": "{count, plural, one {Up to # member} other {Up to # members}}",
+      "unlimitedMembers": "Unlimited members",
+      "storage": "{size} storage"
+    }
   }
 }

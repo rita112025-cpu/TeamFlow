@@ -52,7 +52,7 @@ TeamFlow 改用 `token_hash` 流程（`/auth/confirm`），跨裝置也能驗證
 - `NEXT_PUBLIC_SITE_URL`、`NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`（只放伺服器端，不可加 `NEXT_PUBLIC_`）
 - `CRON_SECRET`：16 字元以上隨機字串。Vercel Cron 會自動帶上，用來保護 `/api/cron/*`
-- Stripe 相關變數（第 7 步）
+- Stripe 相關變數（見第 8 節）
 
 ## 6. 排程（Vercel Cron）
 
@@ -64,3 +64,15 @@ TeamFlow 改用 `token_hash` 流程（`/auth/confirm`），跨裝置也能驗證
 
 建立邀請時，系統只產生邀請連結，**不會寄信**。邀請人需自行把連結傳給對方（Slack、Email 等）。
 如需自動寄送邀請信，要另外串接寄信服務（例如 Resend），屬於額外功能。
+
+## 8. Stripe 設定
+
+沒填 Stripe 變數時，其他功能與 build 都正常，只有帳單頁的升級 / 管理按鈕會顯示「付款服務暫時無法使用」。
+
+1. **Products / Prices**：建立 Pro、Team 兩個產品，各有月付與年付共 4 個 Price，金額與 `src/lib/plans.ts` 一致（Pro $12 / $120、Team $29 / $290）。把 4 個 Price ID 填入 `STRIPE_PRICE_PRO_MONTHLY`、`STRIPE_PRICE_PRO_YEARLY`、`STRIPE_PRICE_TEAM_MONTHLY`、`STRIPE_PRICE_TEAM_YEARLY`。
+2. **Webhook endpoint**：`https://<網域>/api/stripe/webhook`，訂閱以下 5 種事件，並把簽章密鑰（`whsec_`）填入 `STRIPE_WEBHOOK_SECRET`：
+   `checkout.session.completed`、`customer.subscription.created`、`customer.subscription.updated`、`customer.subscription.deleted`、`invoice.payment_failed`
+3. **Customer Portal**：開啟更新付款方式、檢視發票、取消訂閱（期末取消）；升降級與月年付切換也在 Portal 內設定（Settings → Billing → Customer portal → 允許更換方案）。
+4. `STRIPE_SECRET_KEY` 只放伺服器端，不可加 `NEXT_PUBLIC_`。
+
+Webhook 找不到對應 workspace 的事件會回 200 並寫入 `stripe_unmatched_events`（同時 `console.error`）。補上 `subscriptions.stripe_customer_id` 綁定後，到 Stripe Dashboard 重送該事件即可重播。

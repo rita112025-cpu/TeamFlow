@@ -12,20 +12,21 @@ import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { path: "", labelKey: "general" },
-  { path: "/members", labelKey: "members" },
+  { path: "", labelKey: "general", action: null },
+  { path: "/members", labelKey: "members", action: null },
+  { path: "/billing", labelKey: "billing", action: "viewBilling" },
 ] as const;
 
 export function SettingsNav() {
   const t = useTranslations("settings.tabs");
   const pathname = usePathname();
-  const { workspace } = useWorkspace();
+  const { workspace, can } = useWorkspace();
   const base = `/w/${workspace.slug}/settings`;
 
   return (
     <nav className="-mx-4 mt-6 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0" aria-label={t("label")}>
       <ul className="flex gap-5">
-        {TABS.map(({ path, labelKey }) => {
+        {TABS.filter((tab) => tab.action === null || can(tab.action)).map(({ path, labelKey }) => {
           const href = `${base}${path}`;
           const active = pathname === href;
           return (

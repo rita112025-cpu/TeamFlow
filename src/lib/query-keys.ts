@@ -7,6 +7,7 @@ export const queryKeys = {
   members: (workspaceId: string) => ["workspace", workspaceId, "members"] as const,
   invitations: (workspaceId: string) => ["workspace", workspaceId, "invitations"] as const,
   subscription: (workspaceId: string) => ["workspace", workspaceId, "subscription"] as const,
+  usage: (workspaceId: string) => ["workspace", workspaceId, "usage"] as const,
   projects: (workspaceId: string) => ["workspace", workspaceId, "projects"] as const,
   projectProgress: (workspaceId: string) => ["workspace", workspaceId, "project-progress"] as const,
   labels: (workspaceId: string) => ["workspace", workspaceId, "labels"] as const,
