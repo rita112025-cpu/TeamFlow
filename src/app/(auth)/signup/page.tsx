@@ -12,6 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("signupTitle") };
 }
 
-export default function SignupPage({ searchParams }: { searchParams: { next?: string } }) {
-  return <SignupForm next={searchParams.next} />;
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <SignupForm next={next} />;
 }

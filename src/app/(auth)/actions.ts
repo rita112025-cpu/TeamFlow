@@ -37,7 +37,7 @@ export async function signInWithPassword(input: LoginInput, next?: string): Prom
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return fail("errors.invalidInput");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return fail(mapAuthError(error));
 
@@ -46,7 +46,7 @@ export async function signInWithPassword(input: LoginInput, next?: string): Prom
     return fail("errors.accountDisabled");
   }
 
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   redirect(resolveNextPath(next, siteUrl));
 }
 
@@ -55,8 +55,8 @@ export async function signUpWithPassword(input: SignupInput, next?: string): Pro
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) return fail("errors.invalidInput");
 
-  const siteUrl = getSiteUrl();
-  const supabase = createClient();
+  const siteUrl = await getSiteUrl();
+  const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -77,8 +77,8 @@ export async function resendConfirmation(email: string, next?: string): Promise<
   const parsed = forgotPasswordSchema.safeParse({ email });
   if (!parsed.success) return fail("validation.emailInvalid");
 
-  const siteUrl = getSiteUrl();
-  const supabase = createClient();
+  const siteUrl = await getSiteUrl();
+  const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: parsed.data.email,
@@ -91,8 +91,8 @@ export async function resendConfirmation(email: string, next?: string): Promise<
 
 /** 取得 Google OAuth 授權網址，由前端導向 */
 export async function getGoogleSignInUrl(next?: string): Promise<ActionResult<{ url: string }>> {
-  const siteUrl = getSiteUrl();
-  const supabase = createClient();
+  const siteUrl = await getSiteUrl();
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -111,8 +111,8 @@ export async function requestPasswordReset(input: ForgotPasswordInput): Promise<
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return fail("validation.emailInvalid");
 
-  const siteUrl = getSiteUrl();
-  const supabase = createClient();
+  const siteUrl = await getSiteUrl();
+  const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: callbackUrl(siteUrl, "/reset-password"),
   });
@@ -126,7 +126,7 @@ export async function updatePassword(input: ResetPasswordInput): Promise<ActionR
   const parsed = resetPasswordSchema.safeParse(input);
   if (!parsed.success) return fail("errors.invalidInput");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

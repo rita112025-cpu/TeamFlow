@@ -22,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 interface LoginPageProps {
-  searchParams: { next?: string; error?: string };
+  searchParams: Promise<{ next?: string; error?: string }>;
 }
 
-export default function LoginPage({ searchParams }: LoginPageProps) {
-  const urlError = searchParams.error ? URL_ERRORS[searchParams.error] : undefined;
-  return <LoginForm next={searchParams.next} urlError={urlError} />;
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { next, error } = await searchParams;
+  const urlError = error ? URL_ERRORS[error] : undefined;
+  return <LoginForm next={next} urlError={urlError} />;
 }

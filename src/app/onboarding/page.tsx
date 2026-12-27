@@ -20,12 +20,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function OnboardingPage({ searchParams }: { searchParams: { new?: string } }) {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const current = await requireUser("/onboarding");
   const t = await getTranslations("onboarding");
 
-  if (searchParams.new !== "1") {
-    const supabase = createClient();
+  if ((await searchParams).new !== "1") {
+    const supabase = await createClient();
     const { data: memberships, error } = await supabase
       .from("workspace_members")
       .select("workspace:workspaces(id, slug)")

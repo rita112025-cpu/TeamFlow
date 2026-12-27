@@ -29,16 +29,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("pageTitle") };
 }
 
-export default async function InvitePage({ params }: { params: { token: string } }) {
+export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
   const t = await getTranslations();
   const current = await getCurrentUser();
-  const supabase = createClient();
+  const supabase = await createClient();
 
-  const { data, error } = await supabase.rpc("get_invitation_preview", { p_token: params.token });
+  const { data, error } = await supabase.rpc("get_invitation_preview", { p_token: token });
   if (error) throw new Error(error.message);
   const invitation = data?.[0];
 
-  const invitePath = `/invite/${params.token}`;
+  const invitePath = `/invite/${token}`;
   const encodedNext = encodeURIComponent(invitePath);
 
   let content: React.ReactNode;
@@ -104,7 +105,7 @@ export default async function InvitePage({ params }: { params: { token: string }
                   <p>{t("errors.invitationEmailMismatch")}</p>
                 </Alert>
               )}
-              <AcceptInviteButton token={params.token} disabled={emailMismatch} />
+              <AcceptInviteButton token={token} disabled={emailMismatch} />
               <p className="text-xs text-muted-foreground">{t("invite.signedInAs", { email: current.email })}</p>
               {/* 切換帳號：登出後到登入頁，登入完回到本邀請頁 */}
               <form action="/auth/signout" method="post">

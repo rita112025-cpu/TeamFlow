@@ -13,9 +13,9 @@ import { cookies } from "next/headers";
 import { getPublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-export function createClient() {
+export async function createClient() {
   // 先呼叫 cookies()：讓 Next.js 判定此頁為動態頁，build 時不會嘗試預先產生
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const env = getPublicEnv();
 
   return createServerClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {

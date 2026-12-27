@@ -8,7 +8,8 @@ import { DocView } from "@/components/docs/doc-view";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function DocPage({ params }: { params: { docId: string } }) {
-  if (!UUID_PATTERN.test(params.docId)) notFound();
-  return <DocView docId={params.docId} />;
+export default async function DocPage({ params }: { params: Promise<{ docId: string }> }) {
+  const { docId } = await params;
+  if (!UUID_PATTERN.test(docId)) notFound();
+  return <DocView docId={docId} />;
 }

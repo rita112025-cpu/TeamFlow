@@ -22,7 +22,7 @@ export interface CurrentUser {
 }
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -58,7 +58,7 @@ export async function isUserDisabled(supabase: SupabaseClient<Database>, userId:
  * 取得網站網址，用於 Email 連結與 OAuth 回跳。
  * 優先使用請求的 Origin（Vercel Preview 網址也正確），沒有才用環境變數。
  */
-export function getSiteUrl(): string {
-  const origin = headers().get("origin");
+export async function getSiteUrl(): Promise<string> {
+  const origin = (await headers()).get("origin");
   return origin ?? getPublicEnv().NEXT_PUBLIC_SITE_URL;
 }

@@ -41,7 +41,7 @@ async function requireOwner(workspaceId: string): Promise<OwnerContext | { error
   if (!current) return { error: "errors.authRequired" };
   if (current.profile.is_disabled) return { error: "errors.accountDisabled" };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [memberResult, workspaceResult] = await Promise.all([
     supabase
       .from("workspace_members")
@@ -119,7 +119,7 @@ export async function createCheckoutSession(input: CheckoutInput): Promise<Actio
       }
     }
 
-    const site = getSiteUrl();
+    const site = await getSiteUrl();
     const base = `${site}/w/${owner.workspace.slug}/settings/billing`;
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
@@ -157,7 +157,7 @@ export async function createPortalSession(input: { workspaceId: string }): Promi
 
     const session = await getStripe().billingPortal.sessions.create({
       customer: sub.stripe_customer_id,
-      return_url: `${getSiteUrl()}/w/${owner.workspace.slug}/settings/billing`,
+      return_url: `${await getSiteUrl()}/w/${owner.workspace.slug}/settings/billing`,
     });
     return ok({ url: session.url });
   } catch (error) {

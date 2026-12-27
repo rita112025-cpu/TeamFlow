@@ -15,17 +15,18 @@ import { createClient } from "@/lib/supabase/server";
 
 interface WorkspaceLayoutProps {
   children: React.ReactNode;
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default async function WorkspaceLayout({ children, params }: WorkspaceLayoutProps) {
-  const current = await requireUser(`/w/${params.slug}`);
-  const supabase = createClient();
+  const { slug } = await params;
+  const current = await requireUser(`/w/${slug}`);
+  const supabase = await createClient();
 
   const { data: workspace, error } = await supabase
     .from("workspaces")
     .select("id, name, slug, logo_url, plan, owner_id")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
