@@ -17,11 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-export default async function BillingPage({ params }: { params: { slug: string } }) {
-  const current = await requireUser(`/w/${params.slug}/settings/billing`);
-  const supabase = createClient();
+export default async function BillingPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const current = await requireUser(`/w/${slug}/settings/billing`);
+  const supabase = await createClient();
 
-  const { data: workspace, error } = await supabase.from("workspaces").select("id").eq("slug", params.slug).maybeSingle();
+  const { data: workspace, error } = await supabase.from("workspaces").select("id").eq("slug", slug).maybeSingle();
   if (error) throw new Error(error.message);
   if (!workspace) notFound();
 

@@ -9,8 +9,9 @@ import { getRequestConfig } from "next-intl/server";
 import { LOCALE_COOKIE, isLocale, matchAcceptLanguage, type Locale } from "./config";
 
 export default getRequestConfig(async () => {
-  const cookieLocale = cookies().get(LOCALE_COOKIE)?.value;
-  const locale: Locale = isLocale(cookieLocale) ? cookieLocale : matchAcceptLanguage(headers().get("accept-language"));
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+  const locale: Locale = isLocale(cookieLocale) ? cookieLocale : matchAcceptLanguage(headerStore.get("accept-language"));
 
   return {
     locale,

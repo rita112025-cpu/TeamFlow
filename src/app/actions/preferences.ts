@@ -15,9 +15,9 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 export async function setLocale(locale: string): Promise<ActionResult> {
   if (!isLocale(locale)) return fail("errors.invalidInput");
 
-  cookies().set(LOCALE_COOKIE, locale, { path: "/", maxAge: ONE_YEAR_SECONDS, sameSite: "lax" });
+  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: ONE_YEAR_SECONDS, sameSite: "lax" });
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

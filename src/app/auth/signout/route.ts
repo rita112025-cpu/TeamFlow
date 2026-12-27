@@ -14,7 +14,7 @@ import { loginUrl, resolveNextPath } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
 
 async function signOutAndRedirect(target: string, origin: string): Promise<NextResponse> {
-  const supabase = createClient();
+  const supabase = await createClient();
   // scope: local 只清除這台裝置的 session，不影響使用者在其他裝置的登入
   await supabase.auth.signOut({ scope: "local" });
   // 303：讓瀏覽器把 POST 轉成 GET 去讀目標頁
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   const { origin } = request.nextUrl;
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -13,15 +13,16 @@ import { requireUser } from "@/lib/auth";
 import { PLANS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function WorkspaceHomePage({ params }: { params: { slug: string } }) {
-  const current = await requireUser(`/w/${params.slug}`);
+export default async function WorkspaceHomePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const current = await requireUser(`/w/${slug}`);
   const t = await getTranslations();
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data: workspace, error } = await supabase
     .from("workspaces")
     .select("id, name, slug, plan, created_at")
-    .eq("slug", params.slug)
+    .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!workspace) notFound();

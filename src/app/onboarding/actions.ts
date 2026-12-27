@@ -19,7 +19,7 @@ export async function createWorkspace(input: CreateWorkspaceInput): Promise<Acti
   if (!current) return fail("errors.authRequired");
   if (current.profile.is_disabled) return fail("errors.accountDisabled");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("workspaces").insert({
     name: parsed.data.name,
     slug: parsed.data.slug,

@@ -144,7 +144,7 @@ function DocPage({ doc }: { doc: Doc }) {
   const statusRef = useRef<SaveStatus>("saved");
   statusRef.current = status;
   const inFlight = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const isDirty = (): boolean =>
     latest.current.title !== saved.current.title ||

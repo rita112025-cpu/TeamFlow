@@ -15,14 +15,14 @@ import { ProjectView } from "./project-view";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface ProjectPageProps {
-  params: { slug: string; projectId: string };
+  params: Promise<{ slug: string; projectId: string }>;
 }
 
 async function getProject(slug: string, projectId: string) {
   // 格式不對直接 404，避免 Postgres 拋出 uuid 轉型錯誤
   if (!UUID_PATTERN.test(projectId)) return null;
 
-  const { data, error } = await createClient()
+  const { data, error } = await (await createClient())
     .from("projects")
     .select("*, workspace:workspaces!inner(slug)")
     .eq("id", projectId)
@@ -36,12 +36,14 @@ async function getProject(slug: string, projectId: string) {
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
-  const project = await getProject(params.slug, params.projectId);
+  const { slug, projectId } = await params;
+  const project = await getProject(slug, projectId);
   return { title: project?.name };
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
-  const project = await getProject(params.slug, params.projectId);
+  const { slug, projectId } = await params;
+  const project = await getProject(slug, projectId);
   if (!project) notFound();
 
   return <ProjectView initialProject={project} />;

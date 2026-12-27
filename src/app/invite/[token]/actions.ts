@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function acceptInvitation(token: string): Promise<ActionResult> {
   if (!token) return fail("errors.invitationNotFound");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: workspaceId, error } = await supabase.rpc("accept_invitation", { p_token: token });
   if (error || !workspaceId) return fail(mapDbError(error));
 

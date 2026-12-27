@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   const next = resolveNextPath(searchParams.get("next"), origin, fallback);
 
   if (tokenHash && isEmailOtpType(type)) {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) {
       // 與 /auth/callback 一致：被停用的帳號不建立 session
